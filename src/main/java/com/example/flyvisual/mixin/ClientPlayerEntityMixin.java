@@ -1,16 +1,16 @@
 package com.example.flyvisual.mixin;
 
 import com.example.flyvisual.ModuleManager;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.network.ClientPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LocalPlayer.class)
+@Mixin(ClientPlayerEntity.class)
 public class ClientPlayerEntityMixin {
-    @Inject(method = "handleConfusionTransitionEffect", at = @At("HEAD"), cancellable = true)
-    private void onPortalEffect(boolean hasPortal, CallbackInfo ci) {
+    @Inject(method = "updateNausea", at = @At("HEAD"), cancellable = true)
+    private void onUpdateNausea(CallbackInfo ci) {
         if (ModuleManager.isEnabled("NoPortal")) {
             ci.cancel();
         }
