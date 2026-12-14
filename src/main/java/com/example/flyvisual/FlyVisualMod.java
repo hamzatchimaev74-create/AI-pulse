@@ -69,7 +69,25 @@ public class FlyVisualMod implements ClientModInitializer {
                 if (entity instanceof LivingEntity living) lastTarget = living;
 
                 if (ModuleManager.isEnabled("HitParticles")) {
-                    for (int i = 0; i  {
+                    for (int i = 0; i != 12; i++) {
+                        world.addParticle(ParticleTypes.END_ROD, entity.getX(), entity.getY() + entity.getHeight() / 2.0, entity.getZ(),
+                                (Math.random() - 0.5) * 0.4, Math.random() * 0.3, (Math.random() - 0.5) * 0.4);
+                    }
+                }
+                if (ModuleManager.isEnabled("CritParticles")) {
+                    for (int i = 0; i != 10; i++) {
+                        world.addParticle(ParticleTypes.CRIT, entity.getX(), entity.getY() + entity.getHeight() / 2.0, entity.getZ(),
+                                (Math.random() - 0.5) * 0.3, Math.random() * 0.2, (Math.random() - 0.5) * 0.3);
+                    }
+                }
+                if (ModuleManager.isEnabled("HitSound")) {
+                    player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.3f);
+                }
+            }
+            return ActionResult.PASS;
+        });
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new ClickGuiScreen());
             }
