@@ -1,0 +1,164 @@
+package com.example.flyvisual;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LightningEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import org.lwjgl.glfw.GLFW;
+import java.util.*;
+
+public class FlyVisualMod implements ClientModInitializer {
+    public static KeyBinding openGuiKey;
+    public static KeyBinding zoomKey;
+    public static KeyBinding freeLookKey;
+
+    public static final List<Long> leftClicks = new ArrayList<>();
+    public static final List<Long> rightClicks = new ArrayList<>();
+    private static final Set<Integer> pressedKeys = new HashSet<>();
+    private static boolean prevLmb = false, prevRmb = false;
+    private static Integer savedFov = null;
+
+    public static boolean isFreeLooking = false;
+    public static float freeLookYaw = 0f, freeLookPitch = 0f;
+    public static final long sessionStartTime = System.currentTimeMillis();
+    public static int killsCount = 0;
+    private static LivingEntity lastTarget = null;
+    private static long lastAutoGG = 0;
+
+    @Override
+    public void onInitializeClient() {
+        ModuleManager.init();
+        ConfigManager.load();
+
+        openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.flyvisual"));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.flyvisual"));
+        freeLookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.freelook", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "category.flyvisual"));
+
+        ClientSendMessageEvents.ALLOW_CHAT.register(msg -> !CommandManager.handleChat(msg));
+
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (ModuleManager.isEnabled("AutoGG") && System.currentTimeMillis() - lastAutoGG > 5000) {
+                String text = message.getString().toLowerCase();
+                if (text.contains("победил") || text.contains("victory") || text.contains("winner")) {
+                    lastAutoGG = System.currentTimeMillis();
+                    MinecraftClient mc = MinecraftClient.getInstance();
+                    if (mc.getNetworkHandler() != null) {
+                        mc.getNetworkHandler().sendChatMessage("gg");
+                    }
+                }
+            }
+        });
+
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClient) {
+                if (entity instanceof LivingEntity living) lastTarget = living;
+
+                if (ModuleManager.isEnabled("HitParticles")) {
+                    for (int i = 0; i  {
+            while (openGuiKey.wasPressed()) {
+                if (client.currentScreen == null) client.setScreen(new ClickGuiScreen());
+            }
+            if (client.player == null) return;
+
+            if (client.currentScreen == null) {
+                long win = client.getWindow().getHandle();
+                for (VisualModule mod : ModuleManager.getAll()) {
+                    int code = mod.getKeyCode();
+                    if (code != GLFW.GLFW_KEY_UNKNOWN) {
+                        boolean down = GLFW.glfwGetKey(win, code) == GLFW.GLFW_PRESS;
+                        if (down && !pressedKeys.contains(code)) {
+                            mod.toggle();
+                            pressedKeys.add(code);
+                        } else if (!down) {
+                            pressedKeys.remove(code);
+                        }
+                    }
+                }
+            }
+
+            if (lastTarget != null && lastTarget.isDead()) {
+                killsCount++;
+                if (ModuleManager.isEnabled("KillSound")) {
+                    client.player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
+                }
+                if (ModuleManager.isEnabled("KillLightning") && client.world != null) {
+                    LightningEntity bolt = new LightningEntity(EntityType.LIGHTNING_BOLT, client.world);
+                    bolt.setPosition(lastTarget.getX(), lastTarget.getY(), lastTarget.getZ());
+                    bolt.setCosmetic(true);
+                    client.world.addEntity(bolt);
+                }
+                lastTarget = null;
+            }
+
+            if (ModuleManager.isEnabled("NoNausea")) client.player.removeStatusEffect(StatusEffects.NAUSEA);
+            if (ModuleManager.isEnabled("NoBlindness")) client.player.removeStatusEffect(StatusEffects.BLINDNESS);
+            if (ModuleManager.isEnabled("NoDarkness")) client.player.removeStatusEffect(StatusEffects.DARKNESS);
+
+            if (ModuleManager.isEnabled("AutoSprint") && client.options.forwardKey.isPressed() && !client.player.isSneaking()) {
+                client.player.setSprinting(true);
+            }
+
+            if (ModuleManager.isEnabled("FullBright")) {
+                client.options.getGamma().setValue(16.0);
+            } else if (client.options.getGamma().getValue() > 1.0) {
+                client.options.getGamma().setValue(1.0);
+            }
+
+            if (ModuleManager.isEnabled("FreeLook") && freeLookKey.isPressed() && client.currentScreen == null) {
+                if (!isFreeLooking) {
+                    isFreeLooking = true;
+                    freeLookYaw = client.player.getYaw();
+                    freeLookPitch = client.player.getPitch();
+                }
+            } else {
+                isFreeLooking = false;
+            }
+
+            if (ModuleManager.isEnabled("Zoom") && zoomKey.isPressed()) {
+                if (savedFov == null) savedFov = client.options.getFov().getValue();
+                client.options.getFov().setValue(25);
+            } else {
+                if (savedFov != null) {
+                    client.options.getFov().setValue(savedFov);
+                    savedFov = null;
+                } else if (ModuleManager.isEnabled("CustomFOV")) {
+                    client.options.getFov().setValue(105);
+                }
+            }
+
+            if (ModuleManager.isEnabled("AutoRespawn") && client.currentScreen instanceof DeathScreen) {
+                client.player.requestRespawn();
+                client.setScreen(null);
+            }
+
+            long now = System.currentTimeMillis();
+            boolean lmb = client.options.attackKey.isPressed();
+            boolean rmb = client.options.useKey.isPressed();
+            if (lmb && !prevLmb) leftClicks.add(now);
+            if (rmb && !prevRmb) rightClicks.add(now);
+            prevLmb = lmb; prevRmb = rmb;
+            leftClicks.removeIf(t -> now - t > 1000);
+            rightClicks.removeIf(t -> now - t > 1000);
+
+            WorldRenderer3D.onTick(client);
+        });
+
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> HudRenderer.render(drawContext));
+        WorldRenderEvents.AFTER_ENTITIES.register(WorldRenderer3D::render);
+    }
+}
