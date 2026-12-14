@@ -1,8 +1,7 @@
 plugins {
-    id 'fabric-loom' version '1.14-SNAPSHOT'
+    id 'fabric-loom' version '1.14.10'
     id 'maven-publish'
 }
-
 version = project.mod_version
 group = project.maven_group
 
