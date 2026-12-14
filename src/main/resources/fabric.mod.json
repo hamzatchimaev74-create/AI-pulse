@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "flyvisualclone",
+  "version": "${version}",
+  "name": "FlyVisual Clone",
+  "description": "Visual client mod for Minecraft 1.21.11",
+  "authors": [
+    "You"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.flyvisual.FlyVisualMod"
+    ]
+  },
+  "mixins": [
+    "flyvisual.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
