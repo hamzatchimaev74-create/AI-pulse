@@ -199,3 +199,15 @@ public class WorldRenderer3D {
         float x2 = (float)box.maxX, y2 = (float)box.maxY, z2 = (float)box.maxZ;
         buf.vertex(mat, x1, y1, z1).color(r, g, b, a);
         buf.vertex(mat, x2, y1, z1).color(r, g, b, a);
+        buf.vertex(mat, x2, y1, z2).color(r, g, b, a);
+        buf.vertex(mat, x1, y1, z2).color(r, g, b, a);
+        buf.vertex(mat, x1, y1, z1).color(r, g, b, a);
+        buf.vertex(mat, x1, y2, z1).color(r, g, b, a);
+        buf.vertex(mat, x2, y2, z1).color(r, g, b, a);
+        buf.vertex(mat, x2, y2, z2).color(r, g, b, a);
+        buf.vertex(mat, x1, y2, z2).color(r, g, b, a);
+        buf.vertex(mat, x1, y2, z1).color(r, g, b, a);
+        BufferRenderer.drawWithGlobalProgram(buf.end());
+        matrices.pop();
+    }
+}
