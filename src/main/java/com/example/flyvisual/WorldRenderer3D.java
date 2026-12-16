@@ -30,6 +30,11 @@ public class WorldRenderer3D {
     private static final List<Vec3d> trailPoints = new ArrayList<>();
     private static final List<Vec3d> breadcrumbs = new ArrayList<>();
     private static boolean wasOnGround = true;
+        private static final List<JumpCircle> killEffects = new ArrayList<>();
+
+    public static void addKillEffect(Vec3d pos) {
+        killEffects.add(new JumpCircle(pos));
+    }
 
     private static class JumpCircle {
         final Vec3d pos;
