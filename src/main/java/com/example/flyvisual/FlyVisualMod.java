@@ -179,6 +179,7 @@ public class FlyVisualMod implements ClientModInitializer {
         });
 
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> HudRenderer.render(drawContext));
-        WorldRenderEvents.AFTER_ENTITIES.register(WorldRenderer3D::render);
+        WorldRenderEvents.END_MAIN.register(WorldRenderer3D::render);
+
     }
 }
