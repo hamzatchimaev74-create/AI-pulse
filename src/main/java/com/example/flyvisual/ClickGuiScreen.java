@@ -77,25 +77,27 @@ public class ClickGuiScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
     }
 
-    @Override
+       @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (verticalAmount < 0 && scrollOffset < 6) scrollOffset++;
+        if (0 > verticalAmount && 6 > scrollOffset) scrollOffset++;
         if (verticalAmount > 0 && scrollOffset > 0) scrollOffset--;
         return true;
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(net.minecraft.client.input.CharInput input) {
+        char chr = (char) input.codepoint();
         if (bindingModule == null && Character.isLetterOrDigit(chr)) {
             searchQuery += chr;
             scrollOffset = 0;
             return true;
         }
-        return super.charTyped(chr, modifiers);
+        return super.charTyped(input);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        int keyCode = input.key();
         if (bindingModule != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_DELETE) {
                 bindingModule.setKeyCode(GLFW.GLFW_KEY_UNKNOWN);
@@ -109,13 +111,17 @@ public class ClickGuiScreen extends Screen {
             searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+
         int centerX = this.width / 2;
-        if (mouseX >= centerX - 180 && mouseX <= centerX - 50 && mouseY >= 8 && mouseY <= 26) {
+        if (mouseX >= centerX - 180 && centerX - 50 >= mouseX && mouseY >= 8 && 26 >= mouseY) {
             ModuleManager.themeIndex = (ModuleManager.themeIndex + 1) % 4;
             ConfigManager.save();
             return true;
@@ -127,7 +133,7 @@ public class ClickGuiScreen extends Screen {
         int startX = (this.width - totalWidth) / 2;
         int startY = 64;
 
-        for (int i = 0; i < Category.values().length; i++) {
+        for (int i = 0; Category.values().length > i; i++) {
             Category cat = Category.values()[i];
             int x = startX + i * (colWidth + gap);
             int y = startY;
@@ -136,9 +142,9 @@ public class ClickGuiScreen extends Screen {
                     .filter(m -> m.getName().toLowerCase().contains(searchQuery.toLowerCase()))
                     .toList();
 
-            for (int idx = scrollOffset; idx < Math.min(filtered.size(), scrollOffset + 14); idx++) {
+            for (int idx = scrollOffset; Math.min(filtered.size(), scrollOffset + 14) > idx; idx++) {
                 VisualModule mod = filtered.get(idx);
-                if (mouseX >= x && mouseX <= x + colWidth && mouseY >= y && mouseY <= y + 15) {
+                if (mouseX >= x && x + colWidth >= mouseX && mouseY >= y && y + 15 >= mouseY) {
                     if (button == 0) mod.toggle();
                     else if (button == 2) bindingModule = mod;
                     return true;
@@ -146,6 +152,7 @@ public class ClickGuiScreen extends Screen {
                 y += 16;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 }
+
