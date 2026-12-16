@@ -18,6 +18,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import java.util.ArrayList;
@@ -39,7 +40,7 @@ public class WorldRenderer3D {
     public static void onTick(MinecraftClient mc) {
         if (mc.player == null) return;
 
-               if (ModuleManager.isEnabled("JumpCircles")) {
+        if (ModuleManager.isEnabled("JumpCircles")) {
             if (wasOnGround && !mc.player.isOnGround() && mc.player.getVelocity().y > 0) {
                 circles.add(new JumpCircle(new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ())));
             }
@@ -47,8 +48,8 @@ public class WorldRenderer3D {
         }
 
         if (ModuleManager.isEnabled("Trails")) {
-            trailPoints.add(new Vec3d(mc.player.getX(), mc.player.getY() + 0.2, mc.player.getZ()));
-            if (trailPoints.size() > 45) trailPoints.remove(0);
+            trailPoints.add(new Vec3d(mc.player.getX(), mc.player.getY() + 0.1, mc.player.getZ()));
+            if (trailPoints.size() > 60) trailPoints.remove(0);
         } else {
             trailPoints.clear();
         }
@@ -63,7 +64,6 @@ public class WorldRenderer3D {
             breadcrumbs.clear();
         }
     }
-
 
     public static void render(WorldRenderContext context) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -86,28 +86,68 @@ public class WorldRenderer3D {
             Iterator<JumpCircle> it = circles.iterator();
             while (it.hasNext()) {
                 JumpCircle c = it.next();
-                float age = (System.currentTimeMillis() - c.time) / 1000.0f;
+                float age = (System.currentTimeMillis() - c.time) / 1100.0f;
                 if (age > 1.0f) { it.remove(); continue; }
-                drawCircle(matrices, lines, c.pos.x - cam.x, c.pos.y - cam.y + 0.05, c.pos.z - cam.z, age * 1.5f, r, g, b, (int)((1.0f - age) * 220));
+                float ease = 1.0f - (float) Math.pow(1.0f - age, 3);
+                int alpha = (int) ((1.0f - age) * 255);
+                double cx = c.pos.x - cam.x;
+                double cy = c.pos.y - cam.y + 0.03;
+                double cz = c.pos.z - cam.z;
+                drawCircle(matrices, lines, cx, cy, cz, ease * 1.4f, r, g, b, alpha, 3.0f);
+                drawCircle(matrices, lines, cx, cy, cz, ease * 0.95f, 255, 255, 255, (int) (alpha * 0.7f), 1.8f);
             }
         }
 
-        renderLineList(matrices, lines, trailPoints, cam, r, g, b, true);
+        if (ModuleManager.isEnabled("Trails") && trailPoints.size() > 2) {
+            Matrix4f mat = matrices.peek().getPositionMatrix();
+            for (int i = 0; trailPoints.size() - 1 > i; i++) {
+                float progress = (float) i / trailPoints.size();
+                int alpha = (int) (progress * 235);
+                Vec3d p1 = trailPoints.get(i).subtract(cam);
+                Vec3d p2 = trailPoints.get(i + 1).subtract(cam);
+                for (float h = 0.0f; 1.4f >= h; h += 0.28f) {
+                    addLine(lines, mat,
+                            (float) p1.x, (float) p1.y + h, (float) p1.z,
+                            (float) p2.x, (float) p2.y + h, (float) p2.z,
+                            r, g, b, (int) (alpha * (1.0f - h * 0.35f)), 2.5f);
+                }
+            }
+        }
+
         renderLineList(matrices, lines, breadcrumbs, cam, r, g, b, false);
 
         if (ModuleManager.isEnabled("ChinaHat") && !mc.options.getPerspective().isFirstPerson()) {
             Vec3d pPos = lerpEntityPos(mc.player, tickDelta);
-            double hx = pPos.x - cam.x;
-            double hy = pPos.y - cam.y + mc.player.getHeight() + 0.1;
-            double hz = pPos.z - cam.z;
-            drawCircle(matrices, lines, hx, hy, hz, 0.65f, r, g, b, 220);
-            drawCircle(matrices, lines, hx, hy + 0.15, hz, 0.35f, r, g, b, 220);
+            matrices.push();
+            matrices.translate(pPos.x - cam.x, pPos.y - cam.y + mc.player.getHeight() + (mc.player.isSneaking() ? -0.15 : 0.05), pPos.z - cam.z);
+            float yaw = MathHelper.lerp(tickDelta, mc.player.lastYaw, mc.player.getYaw());
+            float pitch = MathHelper.lerp(tickDelta, mc.player.lastPitch, mc.player.getPitch());
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch * 0.35f));
+
+            Matrix4f mat = matrices.peek().getPositionMatrix();
+            float radius = 0.62f;
+            float height = 0.34f;
+            int segments = 72;
+
+            for (int i = 0; segments > i; i++) {
+                double a1 = Math.toRadians((360.0 / segments) * i);
+                double a2 = Math.toRadians((360.0 / segments) * (i + 1));
+                float x1 = (float) (Math.cos(a1) * radius);
+                float z1 = (float) (Math.sin(a1) * radius);
+                float x2 = (float) (Math.cos(a2) * radius);
+                float z2 = (float) (Math.sin(a2) * radius);
+
+                addLine(lines, mat, 0, height, 0, x1, 0, z1, r, g, b, 175, 2.2f);
+                addLine(lines, mat, x1, 0, z1, x2, 0, z2, 255, 255, 255, 240, 3.0f);
+            }
+            matrices.pop();
         }
 
         if (ModuleManager.isEnabled("TargetESP") && mc.targetedEntity instanceof LivingEntity target) {
             Vec3d tPos = lerpEntityPos(target, tickDelta);
             double wave = (Math.sin(System.currentTimeMillis() / 250.0) + 1.0) / 2.0 * target.getHeight();
-            drawCircle(matrices, lines, tPos.x - cam.x, tPos.y - cam.y + wave, tPos.z - cam.z, target.getWidth() * 0.8f, r, g, b, 240);
+            drawCircle(matrices, lines, tPos.x - cam.x, tPos.y - cam.y + wave, tPos.z - cam.z, target.getWidth() * 0.8f, r, g, b, 240, 2.5f);
         }
 
         if (ModuleManager.isEnabled("BlockOutline") && mc.crosshairTarget instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
@@ -121,7 +161,7 @@ public class WorldRenderer3D {
             for (PlayerEntity p : mc.world.getPlayers()) {
                 if (p == mc.player) continue;
                 Vec3d targetPos = lerpEntityPos(p, tickDelta).add(0, p.getHeight() / 2.0, 0).subtract(cam);
-                addLine(lines, mat, (float)look.x, (float)look.y, (float)look.z, (float)targetPos.x, (float)targetPos.y, (float)targetPos.z, r, g, b, 200);
+                addLine(lines, mat, (float) look.x, (float) look.y, (float) look.z, (float) targetPos.x, (float) targetPos.y, (float) targetPos.z, r, g, b, 200, 1.8f);
             }
         }
 
@@ -160,47 +200,3 @@ public class WorldRenderer3D {
 
     private static void renderLineList(MatrixStack matrices, VertexConsumer lines, List<Vec3d> points, Vec3d cam, int r, int g, int b, boolean fade) {
         if (2 > points.size()) return;
-        Matrix4f mat = matrices.peek().getPositionMatrix();
-        for (int i = 0; points.size() - 1 > i; i++) {
-            Vec3d p1 = points.get(i).subtract(cam);
-            Vec3d p2 = points.get(i + 1).subtract(cam);
-            int alpha = fade ? (int)(((float)i / points.size()) * 220) : 200;
-            addLine(lines, mat, (float)p1.x, (float)p1.y, (float)p1.z, (float)p2.x, (float)p2.y, (float)p2.z, r, g, b, alpha);
-        }
-    }
-
-    private static void drawCircle(MatrixStack matrices, VertexConsumer lines, double x, double y, double z, float radius, int r, int g, int b, int a) {
-        Matrix4f mat = matrices.peek().getPositionMatrix();
-        for (int i = 0; 36 > i; i++) {
-            double a1 = Math.toRadians(i * 10);
-            double a2 = Math.toRadians((i + 1) * 10);
-            addLine(lines, mat,
-                    (float)(x + Math.cos(a1) * radius), (float)y, (float)(z + Math.sin(a1) * radius),
-                    (float)(x + Math.cos(a2) * radius), (float)y, (float)(z + Math.sin(a2) * radius),
-                    r, g, b, a);
-        }
-    }
-
-    private static void drawBox(MatrixStack matrices, VertexConsumer lines, Box box, int r, int g, int b, int a) {
-        Matrix4f mat = matrices.peek().getPositionMatrix();
-        float x1 = (float)box.minX, y1 = (float)box.minY, z1 = (float)box.minZ;
-        float x2 = (float)box.maxX, y2 = (float)box.maxY, z2 = (float)box.maxZ;
-        addLine(lines, mat, x1, y1, z1, x2, y1, z1, r, g, b, a);
-        addLine(lines, mat, x2, y1, z1, x2, y1, z2, r, g, b, a);
-        addLine(lines, mat, x2, y1, z2, x1, y1, z2, r, g, b, a);
-        addLine(lines, mat, x1, y1, z2, x1, y1, z1, r, g, b, a);
-        addLine(lines, mat, x1, y2, z1, x2, y2, z1, r, g, b, a);
-        addLine(lines, mat, x2, y2, z1, x2, y2, z2, r, g, b, a);
-        addLine(lines, mat, x2, y2, z2, x1, y2, z2, r, g, b, a);
-        addLine(lines, mat, x1, y2, z2, x1, y2, z1, r, g, b, a);
-        addLine(lines, mat, x1, y1, z1, x1, y2, z1, r, g, b, a);
-        addLine(lines, mat, x2, y1, z1, x2, y2, z1, r, g, b, a);
-        addLine(lines, mat, x2, y1, z2, x2, y2, z2, r, g, b, a);
-        addLine(lines, mat, x1, y1, z2, x1, y2, z2, r, g, b, a);
-    }
-
-    private static void addLine(VertexConsumer lines, Matrix4f mat, float x1, float y1, float z1, float x2, float y2, float z2, int r, int g, int b, int a) {
-        lines.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
-        lines.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
-    }
-}
