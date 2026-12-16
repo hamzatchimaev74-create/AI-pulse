@@ -126,6 +126,7 @@ public class FlyVisualMod implements ClientModInitializer {
             }
 
             if (ModuleManager.isEnabled("NoNausea")) client.player.removeStatusEffect(StatusEffects.NAUSEA);
+            if (ModuleManager.isEnabled("NoPortal")) client.player.nauseaIntensity = 0.0f;
             if (ModuleManager.isEnabled("NoBlindness")) client.player.removeStatusEffect(StatusEffects.BLINDNESS);
             if (ModuleManager.isEnabled("NoDarkness")) client.player.removeStatusEffect(StatusEffects.DARKNESS);
 
