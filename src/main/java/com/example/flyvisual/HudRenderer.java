@@ -219,7 +219,8 @@ public class HudRenderer {
                 ItemStack stack = mc.player.getInventory().getStack(i);
                 if (!stack.isEmpty()) {
                     ctx.drawItem(stack, invX + col * 18, invY + row * 18);
-                    ctx.drawItemInSlot(mc.textRenderer, stack, invX + col * 18, invY + row * 18);
+                   ctx.drawStackOverlay(mc.textRenderer, stack, invX + col * 18, invY + row * 18);
+
                 }
             }
         }
