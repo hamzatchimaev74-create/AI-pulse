@@ -74,7 +74,7 @@ public class HudRenderer {
                 }
             }
             if (ModuleManager.isEnabled("BPSCounter")) {
-                double bps = Math.hypot(mc.player.getX() - mc.player.prevX, mc.player.getZ() - mc.player.prevZ) * 20.0;
+            double bps = mc.player.getVelocity().horizontalLength() * 20.0;
                 if (!sb.isEmpty()) sb.append(" §7| ");
                 sb.append(String.format("§b%.1f BPS", bps));
             }
