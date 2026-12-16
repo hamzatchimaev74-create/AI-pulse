@@ -27,18 +27,18 @@ public class ClickGuiScreen extends Screen {
 
         int centerX = this.width / 2;
         context.fill(centerX - 180, 8, centerX - 50, 26, themeColor);
-        context.drawCenteredTextWithShadow(this.textRenderer, "Theme: " + ModuleManager.getThemeName(), centerX - 115, 13, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, "Theme: " + ModuleManager.getThemeName(), centerX - 115, 13, 0xFFFFFFFF);
 
         context.fill(centerX - 40, 8, centerX + 180, 26, 0xFF1E1E2E);
         context.drawStrokedRectangle(centerX - 40, 8, 220, 18, themeColor);
         String searchText = searchQuery.isEmpty() ? "§7Поиск из 100 модулей (печатай)..." : "§f" + searchQuery + "_";
-        context.drawTextWithShadow(this.textRenderer, searchText, centerX - 34, 13, 0xFFFFFF);
+        context.drawTextWithShadow(this.textRenderer, searchText, centerX - 34, 13, 0xFFFFFFFF);
 
         String hint = (bindingModule != null)
                 ? "§eНажми клавишу для " + bindingModule.getName() + " (ESC — сброс)..."
                 : "§7ЛКМ: Вкл/Выкл | СКМ: Бинд | Колёсико: Прокрутка | Включено: " +
                   ModuleManager.getAll().stream().filter(VisualModule::isEnabled).count() + "/100";
-        context.drawCenteredTextWithShadow(this.textRenderer, hint, centerX, 30, 0xCCCCCC);
+        context.drawCenteredTextWithShadow(this.textRenderer, hint, centerX, 30, 0xFFCCCCCC);
 
         int colWidth = 104;
         int gap = 8;
@@ -73,7 +73,7 @@ public class ClickGuiScreen extends Screen {
                     label += " §7[" + key + "]";
                 }
 
-                context.drawTextWithShadow(this.textRenderer, label, x + 4, y + 4, 0xFFFFFF);
+                context.drawTextWithShadow(this.textRenderer, label, x + 4, y + 4, 0xFFFFFFFF);
                 y += 16;
             }
         }
