@@ -1,8 +1,11 @@
 package com.example.flyvisual;
 
 import com.example.flyvisual.VisualModule.Category;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -43,7 +46,7 @@ public class ClickGuiScreen extends Screen {
         int startX = (this.width - totalWidth) / 2;
         int startY = 44;
 
-        for (int i = 0; i < Category.values().length; i++) {
+        for (int i = 0; Category.values().length > i; i++) {
             Category cat = Category.values()[i];
             int x = startX + i * (colWidth + gap);
             int y = startY;
@@ -57,7 +60,7 @@ public class ClickGuiScreen extends Screen {
                     .toList();
 
             int maxVisible = 14;
-            for (int idx = scrollOffset; idx < Math.min(filtered.size(), scrollOffset + maxVisible); idx++) {
+            for (int idx = scrollOffset; Math.min(filtered.size(), scrollOffset + maxVisible) > idx; idx++) {
                 VisualModule mod = filtered.get(idx);
                 int bg = mod.isEnabled() ? themeColor : 0xCC181825;
                 context.fill(x, y, x + colWidth, y + 15, bg);
@@ -66,7 +69,7 @@ public class ClickGuiScreen extends Screen {
                 if (mod == bindingModule) {
                     label = "§e[ ... ]";
                 } else if (mod.getKeyCode() != GLFW.GLFW_KEY_UNKNOWN) {
-                    String key = InputUtil.fromKeyCode(mod.getKeyCode(), 0).getLocalizedText().getString().toUpperCase();
+                    String key = InputUtil.fromKeyCode(new KeyInput(mod.getKeyCode(), 0, 0)).getLocalizedText().getString().toUpperCase();
                     label += " §7[" + key + "]";
                 }
 
@@ -77,7 +80,7 @@ public class ClickGuiScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
     }
 
-       @Override
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (0 > verticalAmount && 6 > scrollOffset) scrollOffset++;
         if (verticalAmount > 0 && scrollOffset > 0) scrollOffset--;
@@ -85,7 +88,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(net.minecraft.client.input.CharInput input) {
+    public boolean charTyped(CharInput input) {
         char chr = (char) input.codepoint();
         if (bindingModule == null && Character.isLetterOrDigit(chr)) {
             searchQuery += chr;
@@ -96,7 +99,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+    public boolean keyPressed(KeyInput input) {
         int keyCode = input.key();
         if (bindingModule != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_DELETE) {
@@ -115,7 +118,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         double mouseX = click.x();
         double mouseY = click.y();
         int button = click.button();
@@ -155,4 +158,3 @@ public class ClickGuiScreen extends Screen {
         return super.mouseClicked(click, doubled);
     }
 }
-
