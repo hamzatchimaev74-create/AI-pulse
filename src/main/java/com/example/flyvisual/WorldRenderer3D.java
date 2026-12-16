@@ -35,6 +35,31 @@ public class WorldRenderer3D {
     public static void addKillEffect(Vec3d pos) {
         killEffects.add(new JumpCircle(pos));
     }
+        if (!killEffects.isEmpty()) {
+            Iterator<JumpCircle> kit = killEffects.iterator();
+            Matrix4f kMat = matrices.peek().getPositionMatrix();
+            while (kit.hasNext()) {
+                JumpCircle k = kit.next();
+                float age = (System.currentTimeMillis() - k.time) / 1200.0f;
+                if (age > 1.0f) { kit.remove(); continue; }
+                float ease = 1.0f - (float) Math.pow(1.0f - age, 3);
+                int alpha = (int) ((1.0f - age) * 255);
+                double kx = k.pos.x - cam.x;
+                double ky = k.pos.y - cam.y;
+                double kz = k.pos.z - cam.z;
+
+                drawCircle(matrices, lines, kx, ky + ease * 2.2, kz, ease * 1.6f, r, g, b, alpha, 3.2f);
+                drawCircle(matrices, lines, kx, ky + ease * 1.4, kz, ease * 1.1f, 255, 255, 255, (int) (alpha * 0.85f), 2.2f);
+                drawCircle(matrices, lines, kx, ky + 0.1, kz, ease * 2.0f, r, g, b, (int) (alpha * 0.6f), 2.0f);
+
+                for (int i = 0; i != 12; i++) {
+                    double ang = Math.toRadians(i * 30 + age * 180);
+                    float rx = (float) (kx + Math.cos(ang) * (0.25 + ease * 0.5));
+                    float rz = (float) (kz + Math.sin(ang) * (0.25 + ease * 0.5));
+                    addLine(lines, kMat, rx, (float) ky, rz, rx, (float) (ky + 4.5f * (1.0f - age * 0.4f)), rz, r, g, b, (int) (alpha * 0.7f), 2.5f);
+                }
+            }
+        }
 
     private static class JumpCircle {
         final Vec3d pos;
