@@ -56,7 +56,7 @@ public class HudRenderer {
             String text = wm.toString();
             ctx.fill(pos[0], pos[1], pos[0] + 8 + mc.textRenderer.getWidth(text), pos[1] + 14, 0xB011111B);
             ctx.fill(pos[0], pos[1], pos[0] + 2, pos[1] + 14, themeColor);
-            ctx.drawTextWithShadow(mc.textRenderer, text, pos[0] + 5, pos[1] + 3, 0xFFFFFF);
+            ctx.drawTextWithShadow(mc.textRenderer, text, pos[0] + 5, pos[1] + 3, 0xFFFFFFFF);
         }
 
         if (ModuleManager.isEnabled("Coordinates") || ModuleManager.isEnabled("BPSCounter")) {
@@ -81,7 +81,7 @@ public class HudRenderer {
 
             String xyz = sb.toString();
             ctx.fill(pos[0], pos[1], pos[0] + 8 + mc.textRenderer.getWidth(xyz), pos[1] + 14, 0xB011111B);
-            ctx.drawTextWithShadow(mc.textRenderer, xyz, pos[0] + 4, pos[1] + 3, 0xFFFFFF);
+            ctx.drawTextWithShadow(mc.textRenderer, xyz, pos[0] + 4, pos[1] + 3, 0xFFFFFFFF);
         }
 
         if (ModuleManager.isEnabled("Keystrokes")) {
@@ -98,7 +98,7 @@ public class HudRenderer {
             if (ModuleManager.isEnabled("CPSCounter")) {
                 String cps = "CPS: " + FlyVisualMod.leftClicks.size() + " | " + FlyVisualMod.rightClicks.size();
                 ctx.fill(kx, ky + 88, kx + 64, ky + 102, 0x9011111B);
-                ctx.drawCenteredTextWithShadow(mc.textRenderer, cps, kx + 32, ky + 91, 0xFFFFFF);
+                ctx.drawCenteredTextWithShadow(mc.textRenderer, cps, kx + 32, ky + 91, 0xFFFFFFFF);
             }
         }
 
@@ -108,7 +108,7 @@ public class HudRenderer {
             String dir = getDirectionName(yaw);
             String compText = String.format("§7< §b§l%s §7(%.0f°) >", dir, yaw);
             ctx.fill(cx - 45, 6, cx + 45, 20, 0xA011111B);
-            ctx.drawCenteredTextWithShadow(mc.textRenderer, compText, cx, 9, 0xFFFFFF);
+            ctx.drawCenteredTextWithShadow(mc.textRenderer, compText, cx, 9, 0xFFFFFFFF);
         }
 
         if (ModuleManager.isEnabled("CrosshairCustom")) {
@@ -131,7 +131,7 @@ public class HudRenderer {
 
             ctx.fill(pos[0], pos[1], pos[0] + size, pos[1] + size, 0xA011111B);
             ctx.fill(pos[0], pos[1], pos[0] + size, pos[1] + 2, themeColor);
-            ctx.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFFFFFFF);
+            ctx.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFFFFFFFFF);
 
             double yawRad = Math.toRadians(mc.player.getYaw() + 180);
             for (PlayerEntity p : mc.world.getPlayers()) {
@@ -155,8 +155,8 @@ public class HudRenderer {
             float pct = Math.min(1.0f, Math.max(0.0f, hp / target.getMaxHealth()));
 
             ctx.fill(tx, ty, tx + 120, ty + 36, 0xB011111B);
-            ctx.drawTextWithShadow(mc.textRenderer, target.getName().getString(), tx + 6, ty + 5, 0xFFFFFF);
-            ctx.drawTextWithShadow(mc.textRenderer, String.format("§c❤ %.1f §7(%.1fm)", hp, mc.player.distanceTo(target)), tx + 6, ty + 16, 0xFFFFFF);
+            ctx.drawTextWithShadow(mc.textRenderer, target.getName().getString(), tx + 6, ty + 5, 0xFFFFFFFF);
+            ctx.drawTextWithShadow(mc.textRenderer, String.format("§c❤ %.1f §7(%.1fm)", hp, mc.player.distanceTo(target)), tx + 6, ty + 16, 0xFFFFFFFF);
             ctx.fill(tx + 6, ty + 27, tx + 114, ty + 32, 0xFF2A2A3C);
             ctx.fill(tx + 6, ty + 27, tx + 6 + (int)(108 * pct), ty + 32, themeColor);
         }
@@ -165,14 +165,14 @@ public class HudRenderer {
             int totems = countItem(mc, Items.TOTEM_OF_UNDYING);
             if (totems > 0) {
                 ctx.drawItem(new ItemStack(Items.TOTEM_OF_UNDYING), screenW / 2 - 115, screenH - 20);
-                ctx.drawTextWithShadow(mc.textRenderer, "§e" + totems, screenW / 2 - 99, screenH - 14, 0xFFFFFF);
+                ctx.drawTextWithShadow(mc.textRenderer, "§e" + totems, screenW / 2 - 99, screenH - 14, 0xFFFFFFFF);
             }
         }
         if (ModuleManager.isEnabled("ArrowCounter")) {
             int arrows = countItem(mc, Items.ARROW) + countItem(mc, Items.SPECTRAL_ARROW) + countItem(mc, Items.TIPPED_ARROW);
             if (arrows > 0) {
                 ctx.drawItem(new ItemStack(Items.ARROW), screenW / 2 + 98, screenH - 20);
-                ctx.drawTextWithShadow(mc.textRenderer, "§f" + arrows, screenW / 2 + 114, screenH - 14, 0xFFFFFF);
+                ctx.drawTextWithShadow(mc.textRenderer, "§f" + arrows, screenW / 2 + 114, screenH - 14, 0xFFFFFFFF);
             }
         }
 
@@ -203,7 +203,7 @@ public class HudRenderer {
                 int sec = effect.getDuration() / 20;
                 String line = String.format("%s §7(%d:%02d)", name, sec / 60, sec % 60);
                 ctx.fill(6, py, 12 + mc.textRenderer.getWidth(line), py + 13, 0x9011111B);
-                ctx.drawTextWithShadow(mc.textRenderer, line, 9, py + 2, 0xFFFFFF);
+                ctx.drawTextWithShadow(mc.textRenderer, line, 9, py + 2, 0xFFFFFFFF);
                 py += 14;
             }
         }
@@ -231,7 +231,7 @@ public class HudRenderer {
             int sx = 6, sy = screenH - 62;
             ctx.fill(sx, sy, sx + 115, sy + 36, 0xA011111B);
             ctx.fill(sx, sy, sx + 115, sy + 2, themeColor);
-            ctx.drawTextWithShadow(mc.textRenderer, "§lSession Info", sx + 5, sy + 5, 0xFFFFFF);
+            ctx.drawTextWithShadow(mc.textRenderer, "§lSession Info", sx + 5, sy + 5, 0xFFFFFFFF);
             ctx.drawTextWithShadow(mc.textRenderer, "Time: §f" + timeStr, sx + 5, sy + 16, 0xAAAAAA);
             ctx.drawTextWithShadow(mc.textRenderer, "Kills: §c" + FlyVisualMod.killsCount, sx + 5, sy + 26, 0xAAAAAA);
         }
@@ -257,7 +257,7 @@ public class HudRenderer {
                 int w = mc.textRenderer.getWidth(mod.getName());
                 ctx.fill(screenW - w - 12, ay, screenW - 4, ay + 11, 0x9011111B);
                 ctx.fill(screenW - 4, ay, screenW - 2, ay + 11, themeColor);
-                ctx.drawTextWithShadow(mc.textRenderer, mod.getName(), screenW - w - 8, ay + 2, 0xFFFFFF);
+                ctx.drawTextWithShadow(mc.textRenderer, mod.getName(), screenW - w - 8, ay + 2, 0xFFFFFFFF);
                 ay += 12;
             }
         }
@@ -286,7 +286,7 @@ public class HudRenderer {
     private static void drawKey(DrawContext ctx, MinecraftClient mc, String label, int x, int y, int width, boolean pressed, int themeColor) {
         int color = pressed ? themeColor : 0x9011111B;
         ctx.fill(x, y, x + width, y + 20, color);
-        ctx.drawCenteredTextWithShadow(mc.textRenderer, label, x + width / 2, y + 6, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(mc.textRenderer, label, x + width / 2, y + 6, 0xFFFFFFFF);
     }
 }
 
