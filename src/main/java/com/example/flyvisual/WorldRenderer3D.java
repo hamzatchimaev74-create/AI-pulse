@@ -39,22 +39,22 @@ public class WorldRenderer3D {
     public static void onTick(MinecraftClient mc) {
         if (mc.player == null) return;
 
-        if (ModuleManager.isEnabled("JumpCircles")) {
+               if (ModuleManager.isEnabled("JumpCircles")) {
             if (wasOnGround && !mc.player.isOnGround() && mc.player.getVelocity().y > 0) {
-                circles.add(new JumpCircle(mc.player.getPos()));
+                circles.add(new JumpCircle(new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ())));
             }
             wasOnGround = mc.player.isOnGround();
         }
 
         if (ModuleManager.isEnabled("Trails")) {
-            trailPoints.add(mc.player.getPos().add(0, 0.2, 0));
+            trailPoints.add(new Vec3d(mc.player.getX(), mc.player.getY() + 0.2, mc.player.getZ()));
             if (trailPoints.size() > 45) trailPoints.remove(0);
         } else {
             trailPoints.clear();
         }
 
         if (ModuleManager.isEnabled("Breadcrumbs")) {
-            Vec3d pos = mc.player.getPos().add(0, 0.05, 0);
+            Vec3d pos = new Vec3d(mc.player.getX(), mc.player.getY() + 0.05, mc.player.getZ());
             if (breadcrumbs.isEmpty() || breadcrumbs.get(breadcrumbs.size() - 1).distanceTo(pos) > 0.35) {
                 breadcrumbs.add(pos);
                 if (breadcrumbs.size() > 300) breadcrumbs.remove(0);
@@ -63,6 +63,7 @@ public class WorldRenderer3D {
             breadcrumbs.clear();
         }
     }
+
 
     public static void render(WorldRenderContext context) {
         MinecraftClient mc = MinecraftClient.getInstance();
