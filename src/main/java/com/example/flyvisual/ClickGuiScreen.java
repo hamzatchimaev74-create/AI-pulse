@@ -9,7 +9,9 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ClickGuiScreen extends Screen {
     private VisualModule bindingModule = null;
@@ -20,32 +22,43 @@ public class ClickGuiScreen extends Screen {
     private int dragOffsetX = 0;
     private int dragOffsetY = 0;
 
+    private final long openTime = System.currentTimeMillis();
+    private final Map<String, Float> animMap = new HashMap<>();
+
     public ClickGuiScreen() {
         super(Text.literal("FlyVisual 100 GUI"));
+        for (VisualModule m : ModuleManager.getAll()) {
+            animMap.put(m.getName(), m.isEnabled() ? 1.0f : 0.0f);
+        }
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, this.width, this.height, 0x88000000);
+        float openProgress = Math.min(1.0f, (System.currentTimeMillis() - openTime) / 220.0f);
+        float ease = 1.0f - (float) Math.pow(1.0f - openProgress, 3);
+
+        int bgAlpha = (int) (0x88 * ease);
+        context.fill(0, 0, this.width, this.height, (bgAlpha << 24));
         int themeColor = ModuleManager.getThemeColor();
 
+        int slideY = (int) ((1.0f - ease) * -18);
         int centerX = this.width / 2;
 
-        context.fill(centerX - 245, 8, centerX - 185, 26, 0xFF2A2A3C);
-        context.drawCenteredTextWithShadow(this.textRenderer, "Reset HUD", centerX - 215, 13, 0xFFFFFFFF);
+        context.fill(centerX - 245, 8 + slideY, centerX - 185, 26 + slideY, 0xFF2A2A3C);
+        context.drawCenteredTextWithShadow(this.textRenderer, "Reset HUD", centerX - 215, 13 + slideY, 0xFFFFFFFF);
 
-        context.fill(centerX - 180, 8, centerX - 50, 26, themeColor);
-        context.drawCenteredTextWithShadow(this.textRenderer, "Theme: " + ModuleManager.getThemeName(), centerX - 115, 13, 0xFFFFFFFF);
+        context.fill(centerX - 180, 8 + slideY, centerX - 50, 26 + slideY, themeColor);
+        context.drawCenteredTextWithShadow(this.textRenderer, "Theme: " + ModuleManager.getThemeName(), centerX - 115, 13 + slideY, 0xFFFFFFFF);
 
-        context.fill(centerX - 40, 8, centerX + 180, 26, 0xFF1E1E2E);
-        context.drawStrokedRectangle(centerX - 40, 8, 220, 18, themeColor);
+        context.fill(centerX - 40, 8 + slideY, centerX + 180, 26 + slideY, 0xFF1E1E2E);
+        context.drawStrokedRectangle(centerX - 40, 8 + slideY, 220, 18, themeColor);
         String searchText = searchQuery.isEmpty() ? "§7Поиск из 100 модулей (печатай)..." : "§f" + searchQuery + "_";
-        context.drawTextWithShadow(this.textRenderer, searchText, centerX - 34, 13, 0xFFFFFFFF);
+        context.drawTextWithShadow(this.textRenderer, searchText, centerX - 34, 13 + slideY, 0xFFFFFFFF);
 
         String hint = (bindingModule != null)
                 ? "§eНажми клавишу для " + bindingModule.getName() + " (ESC — сброс)..."
                 : "§7ЛКМ: Вкл/Выкл | СКМ: Бинд | Перетаскивай панели HUD мышкой по экрану";
-        context.drawCenteredTextWithShadow(this.textRenderer, hint, centerX, 30, 0xFFCCCCCC);
+        context.drawCenteredTextWithShadow(this.textRenderer, hint, centerX, 30 + slideY, 0xFFCCCCCC);
 
         renderHudBoxes(context, themeColor);
 
@@ -53,7 +66,7 @@ public class ClickGuiScreen extends Screen {
         int gap = 8;
         int totalWidth = Category.values().length * colWidth + (Category.values().length - 1) * gap;
         int startX = (this.width - totalWidth) / 2;
-        int startY = 44;
+        int startY = 44 + slideY;
 
         for (int i = 0; Category.values().length > i; i++) {
             Category cat = Category.values()[i];
@@ -71,8 +84,22 @@ public class ClickGuiScreen extends Screen {
             int maxVisible = 14;
             for (int idx = scrollOffset; Math.min(filtered.size(), scrollOffset + maxVisible) > idx; idx++) {
                 VisualModule mod = filtered.get(idx);
-                int bg = mod.isEnabled() ? themeColor : 0xCC181825;
-                context.fill(x, y, x + colWidth, y + 15, bg);
+
+                float current = animMap.getOrDefault(mod.getName(), 0.0f);
+                float target = mod.isEnabled() ? 1.0f : 0.0f;
+                current += (target - current) * 0.22f;
+                animMap.put(mod.getName(), current);
+
+                boolean hovered = mouseX >= x && x + colWidth >= mouseX && mouseY >= y && y + 15 >= mouseY;
+                int baseBg = hovered ? 0xDD252538 : 0xCC181825;
+                context.fill(x, y, x + colWidth, y + 15, baseBg);
+
+                if (current > 0.01f) {
+                    int fillW = (int) (colWidth * current);
+                    int alpha = (int) (255 * current);
+                    int smoothColor = (alpha << 24) | (themeColor & 0x00FFFFFF);
+                    context.fill(x, y, x + fillW, y + 15, smoothColor);
+                }
 
                 String label = mod.getName();
                 if (mod == bindingModule) {
@@ -82,7 +109,7 @@ public class ClickGuiScreen extends Screen {
                     label += " §7[" + key + "]";
                 }
 
-                context.drawTextWithShadow(this.textRenderer, label, x + 4, y + 4, 0xFFFFFFFF);
+                context.drawTextWithShadow(this.textRenderer, label, x + (hovered ? 6 : 4), y + 4, 0xFFFFFFFF);
                 y += 16;
             }
         }
@@ -201,38 +228,3 @@ public class ClickGuiScreen extends Screen {
                     else if (button == 2) bindingModule = mod;
                     return true;
                 }
-                y += 16;
-            }
-        }
-
-        if (button == 0) {
-            String[] elements = {"Watermark", "Keystrokes", "Coordinates", "TargetHUD", "InventoryHUD", "Radar"};
-            for (String name : elements) {
-                int[] pos = getDefaultHudPos(name);
-                int[] size = getHudBoxSize(name);
-                if (mouseX >= pos[0] && pos[0] + size[0] >= mouseX && mouseY >= pos[1] - 12 && pos[1] + size[1] >= mouseY) {
-                    draggingHud = name;
-                    dragOffsetX = (int) mouseX - pos[0];
-                    dragOffsetY = (int) mouseY - pos[1];
-                    return true;
-                }
-            }
-        }
-
-        return super.mouseClicked(click, doubled);
-    }
-
-    @Override
-    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
-        if (draggingHud != null && click.button() == 0) {
-            int newX = Math.max(2, Math.min(this.width - 20, (int) click.x() - dragOffsetX));
-            int newY = Math.max(2, Math.min(this.height - 14, (int) click.y() - dragOffsetY));
-            ConfigManager.HUD_POS.put(draggingHud, new int[]{newX, newY});
-            return true;
-        }
-        return super.mouseDragged(click, offsetX, offsetY);
-    }
-
-    @Override
-    public boolean mouseReleased(Click click) {
-        if (draggingHud != null) {
