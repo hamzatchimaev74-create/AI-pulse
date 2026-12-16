@@ -2,14 +2,8 @@
   "required": true,
   "package": "com.example.flyvisual.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [
-    "ArmorFeatureRendererMixin",
-    "CameraMixin",
-    "ChatHudMixin",
-    "InGameHudMixin",
-    "ItemEntityRendererMixin",
-    "MouseMixin"
-  ],
+  "refmap": "flyvisual.refmap.json",
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
