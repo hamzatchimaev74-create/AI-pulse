@@ -159,16 +159,21 @@ public class FlyVisualMod implements ClientModInitializer {
                 isFreeLooking = false;
             }
 
-            if (ModuleManager.isEnabled("Zoom") && zoomKey.isPressed()) {
-                if (savedFov == null) savedFov = client.options.getFov().getValue();
-                client.options.getFov().setValue(25);
+           int baseFov = ModuleManager.isEnabled("CustomFOV") ? 105 : (savedFov != null ? savedFov : client.options.getFov().getValue());
+            if (savedFov == null) savedFov = client.options.getFov().getValue();
+
+            double targetFov = (ModuleManager.isEnabled("Zoom") && zoomKey.isPressed()) ? 25.0 : baseFov;
+            if (ModuleManager.isEnabled("SmoothZoom")) {
+                currentFov += (targetFov - currentFov) * 0.25;
             } else {
-                if (savedFov != null) {
-                    client.options.getFov().setValue(savedFov);
-                    savedFov = null;
-                } else if (ModuleManager.isEnabled("CustomFOV")) {
-                    client.options.getFov().setValue(105);
-                }
+                currentFov = targetFov;
+            }
+
+            if (Math.abs(currentFov - baseFov) > 0.2 || (ModuleManager.isEnabled("Zoom") && zoomKey.isPressed()) || ModuleManager.isEnabled("CustomFOV")) {
+                client.options.getFov().setValue((int) Math.round(currentFov));
+            } else if (savedFov != null) {
+                client.options.getFov().setValue(savedFov);
+                savedFov = null;
             }
 
             if (ModuleManager.isEnabled("AutoRespawn") && client.currentScreen instanceof DeathScreen) {
