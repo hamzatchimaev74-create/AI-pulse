@@ -131,8 +131,7 @@ public class HudRenderer {
 
             ctx.fill(pos[0], pos[1], pos[0] + size, pos[1] + size, 0xA011111B);
             ctx.fill(pos[0], pos[1], pos[0] + size, pos[1] + 2, themeColor);
-            ctx.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFFFFFFFFF);
-
+            ctx.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFFFFFFF);
             double yawRad = Math.toRadians(mc.player.getYaw() + 180);
             for (PlayerEntity p : mc.world.getPlayers()) {
                 if (p == mc.player) continue;
