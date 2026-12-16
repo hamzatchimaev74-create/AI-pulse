@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -19,6 +19,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 import java.util.*;
 
@@ -45,9 +46,10 @@ public class FlyVisualMod implements ClientModInitializer {
         ModuleManager.init();
         ConfigManager.load();
 
-        openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.flyvisual"));
-        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "category.flyvisual"));
-        freeLookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.freelook", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "category.flyvisual"));
+        KeyBinding.Category cat = KeyBinding.Category.create(Identifier.of("flyvisual", "main"));
+        openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, cat));
+        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, cat));
+        freeLookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.flyvisual.freelook", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, cat));
 
         ClientSendMessageEvents.ALLOW_CHAT.register(msg -> !CommandManager.handleChat(msg));
 
@@ -65,18 +67,18 @@ public class FlyVisualMod implements ClientModInitializer {
         });
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient) {
+            if (world.isClient()) {
                 if (entity instanceof LivingEntity living) lastTarget = living;
 
                 if (ModuleManager.isEnabled("HitParticles")) {
                     for (int i = 0; i != 12; i++) {
-                        world.addParticle(ParticleTypes.END_ROD, entity.getX(), entity.getY() + entity.getHeight() / 2.0, entity.getZ(),
+                        world.addParticleClient(ParticleTypes.END_ROD, entity.getX(), entity.getY() + entity.getHeight() / 2.0, entity.getZ(),
                                 (Math.random() - 0.5) * 0.4, Math.random() * 0.3, (Math.random() - 0.5) * 0.4);
                     }
                 }
                 if (ModuleManager.isEnabled("CritParticles")) {
                     for (int i = 0; i != 10; i++) {
-                        world.addParticle(ParticleTypes.CRIT, entity.getX(), entity.getY() + entity.getHeight() / 2.0, entity.getZ(),
+                        world.addParticleClient(ParticleTypes.CRIT, entity.getX(), entity.getY() + entity.getHeight() / 2.0, entity.getZ(),
                                 (Math.random() - 0.5) * 0.3, Math.random() * 0.2, (Math.random() - 0.5) * 0.3);
                     }
                 }
