@@ -110,19 +110,30 @@ public class FlyVisualMod implements ClientModInitializer {
                 }
             }
 
-            if (lastTarget != null && lastTarget.isDead()) {
+                        if (lastTarget != null && lastTarget.isDead()) {
                 killsCount++;
                 if (ModuleManager.isEnabled("KillSound")) {
                     client.player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.2f);
                 }
                 if (ModuleManager.isEnabled("KillLightning") && client.world != null) {
-                    LightningEntity bolt = new LightningEntity(EntityType.LIGHTNING_BOLT, client.world);
-                    bolt.setPosition(lastTarget.getX(), lastTarget.getY(), lastTarget.getZ());
-                    bolt.setCosmetic(true);
-                    client.world.addEntity(bolt);
+                    double kx = lastTarget.getX();
+                    double ky = lastTarget.getY();
+                    double kz = lastTarget.getZ();
+
+                    WorldRenderer3D.addKillEffect(new net.minecraft.util.math.Vec3d(kx, ky, kz));
+
+                    for (int i = 0; i != 35; i++) {
+                        double angle = Math.random() * Math.PI * 2;
+                        double speed = 0.1 + Math.random() * 0.25;
+                        client.world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME, kx, ky + 1.0, kz,
+                                Math.cos(angle) * speed, 0.15 + Math.random() * 0.35, Math.sin(angle) * speed);
+                        client.world.addParticleClient(ParticleTypes.END_ROD, kx, ky + 0.8, kz,
+                                (Math.random() - 0.5) * 0.4, Math.random() * 0.5, (Math.random() - 0.5) * 0.4);
+                    }
                 }
                 lastTarget = null;
             }
+
 
             if (ModuleManager.isEnabled("NoNausea")) client.player.removeStatusEffect(StatusEffects.NAUSEA);
             if (ModuleManager.isEnabled("NoPortal")) client.player.nauseaIntensity = 0.0f;
