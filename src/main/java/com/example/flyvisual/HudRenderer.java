@@ -24,7 +24,7 @@ public class HudRenderer {
         int screenH = mc.getWindow().getScaledHeight();
         int themeColor = ModuleManager.getThemeColor();
 
-        if ((ModuleManager.isEnabled("LowHealthVignette") && mc.player.getHealth() < 7.0f) ||
+        if ((ModuleManager.isEnabled("LowHealthVignette") && 7.0f > mc.player.getHealth()) ||
             (ModuleManager.isEnabled("HurtTint") && mc.player.hurtTime > 0)) {
             int tint = 0x45FF0000;
             ctx.fill(0, 0, screenW, 18, tint);
