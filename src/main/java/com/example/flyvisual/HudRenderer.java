@@ -176,17 +176,25 @@ public class HudRenderer {
             }
         }
 
-        if (ModuleManager.isEnabled("ArmorHUD")) {
+                if (ModuleManager.isEnabled("ArmorHUD")) {
             int ax = screenW / 2 + 10;
             int ay = screenH - 56;
-            for (ItemStack stack : mc.player.getArmorItems()) {
+            net.minecraft.entity.EquipmentSlot[] slots = {
+                net.minecraft.entity.EquipmentSlot.FEET,
+                net.minecraft.entity.EquipmentSlot.LEGS,
+                net.minecraft.entity.EquipmentSlot.CHEST,
+                net.minecraft.entity.EquipmentSlot.HEAD
+            };
+            for (net.minecraft.entity.EquipmentSlot slot : slots) {
+                ItemStack stack = mc.player.getEquippedStack(slot);
                 if (!stack.isEmpty()) {
                     ctx.drawItem(stack, ax, ay);
-                    ctx.drawItemInSlot(mc.textRenderer, stack, ax, ay);
+                    ctx.drawStackOverlay(mc.textRenderer, stack, ax, ay);
                     ax += 20;
                 }
             }
         }
+
 
                if (ModuleManager.isEnabled("PotionHUD")) {
             int py = screenH / 2 - 40;
