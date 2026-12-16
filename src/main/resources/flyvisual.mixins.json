@@ -3,20 +3,13 @@
   "package": "com.example.flyvisual.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "InGameOverlayRendererMixin",
-    "EntityMixin",
-    "LivingEntityRendererMixin",
-    "GameRendererMixin",
-    "WorldMixin",
-    "HeldItemRendererMixin",
-    "BackgroundRendererMixin",
-    "MouseMixin",
-    "CameraMixin",
-    "InGameHudMixin",
-    "ClientPlayerEntityMixin",
     "ArmorFeatureRendererMixin",
+    "CameraMixin",
     "ChatHudMixin",
-    "ItemEntityRendererMixin"
+    "ClientPlayerEntityMixin",
+    "InGameHudMixin",
+    "ItemEntityRendererMixin",
+    "MouseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
