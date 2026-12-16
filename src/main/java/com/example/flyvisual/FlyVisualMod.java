@@ -133,11 +133,10 @@ public class FlyVisualMod implements ClientModInitializer {
                 client.player.setSprinting(true);
             }
 
-            if (ModuleManager.isEnabled("FullBright")) {
-                client.options.getGamma().setValue(16.0);
-            } else if (client.options.getGamma().getValue() > 1.0) {
-                client.options.getGamma().setValue(1.0);
+                       if (ModuleManager.isEnabled("FullBright")) {
+                client.player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.NIGHT_VISION, 400, 0, false, false, false));
             }
+
 
             if (ModuleManager.isEnabled("FreeLook") && freeLookKey.isPressed() && client.currentScreen == null) {
                 if (!isFreeLooking) {
