@@ -197,10 +197,9 @@ public class WorldRenderer3D {
         addLine(lines, mat, x2, y1, z1, x2, y2, z1, r, g, b, a);
         addLine(lines, mat, x2, y1, z2, x2, y2, z2, r, g, b, a);
         addLine(lines, mat, x1, y1, z2, x1, y2, z2, r, g, b, a);
-    }
     private static void addLine(VertexConsumer lines, Matrix4f mat, float x1, float y1, float z1, float x2, float y2, float z2, int r, int g, int b, int a) {
-        lines.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0);
-        lines.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0);
+        lines.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
+        lines.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
     }
-}
-
+   
+   
