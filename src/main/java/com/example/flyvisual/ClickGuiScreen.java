@@ -30,7 +30,7 @@ public class ClickGuiScreen extends Screen {
         context.drawCenteredTextWithShadow(this.textRenderer, "Theme: " + ModuleManager.getThemeName(), centerX - 115, 13, 0xFFFFFF);
 
         context.fill(centerX - 40, 8, centerX + 180, 26, 0xFF1E1E2E);
-        context.drawBorder(centerX - 40, 8, 220, 18, themeColor);
+        context.drawStrokedRectangle(centerX - 40, 8, 220, 18, themeColor);
         String searchText = searchQuery.isEmpty() ? "§7Поиск из 100 модулей (печатай)..." : "§f" + searchQuery + "_";
         context.drawTextWithShadow(this.textRenderer, searchText, centerX - 34, 13, 0xFFFFFF);
 
